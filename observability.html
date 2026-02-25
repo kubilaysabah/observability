@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frontend Observer Kullanım Örnekleri</title>
+    <!-- Tailwind CSS (Hızlı stillendirme için) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Intersection Observer için yumuşak geçiş efektleri */
+        .fade-in-section {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+            will-change: opacity, visibility;
+        }
+        .is-visible {
+            opacity: 1;
+            transform: none;
+        }
+        
+        /* Resize Observer örneği için boyutlandırılabilir kutu */
+        .resizable-box {
+            resize: both;
+            overflow: hidden;
+            min-width: 200px;
+            min-height: 100px;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans">
+
+    <div class="max-w-4xl mx-auto p-6">
+        <h1 class="text-3xl font-bold mb-8 text-center text-blue-600">Frontend Observer Pratikleri</h1>
+
+        <!-- 1. OBSERVER DESIGN PATTERN (Tasarım Deseni) -->
+        <section class="bg-white p-6 rounded-lg shadow-md mb-8">
+            <h2 class="text-2xl font-semibold mb-4 border-b pb-2">1. Observer Design Pattern (Pub/Sub)</h2>
+            <p class="text-gray-600 mb-4 text-sm">
+                Bir "Subject" (Yayıncı) vardır ve ona abone olan "Observer" (Gözlemci) fonksiyonlar bulunur. 
+                Veri değiştiğinde tüm abonelere otomatik haber verilir. (Redux/Zustand mantığı)
+            </p>
+            
+            <div class="flex gap-4 items-end mb-4">
+                <input type="text" id="subject-input" class="border p-2 rounded w-full" placeholder="Bir mesaj yazın...">
+                <button id="notify-btn" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition">Herkese Bildir</button>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4 mt-4">
+                <div class="p-4 bg-yellow-50 rounded border border-yellow-200">
+                    <h3 class="font-bold text-yellow-800">Bileşen 1 (Abone)</h3>
+                    <p id="observer-1-output" class="text-gray-500 italic mt-2">Mesaj bekleniyor...</p>
+                </div>
+                <div class="p-4 bg-green-50 rounded border border-green-200">
+                    <h3 class="font-bold text-green-800">Bileşen 2 (Abone)</h3>
+                    <p id="observer-2-output" class="text-gray-500 italic mt-2">Mesaj bekleniyor...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. MUTATION OBSERVER -->
+        <section class="bg-white p-6 rounded-lg shadow-md mb-8">
+            <h2 class="text-2xl font-semibold mb-4 border-b pb-2">2. Mutation Observer</h2>
+            <p class="text-gray-600 mb-4 text-sm">
+                DOM ağacındaki değişiklikleri (yeni eleman eklenmesi, silinmesi, attribute değişimi) dinler.
+            </p>
+            
+            <div class="flex justify-between items-center mb-4">
+                <button id="add-item-btn" class="bg-purple-500 text-white px-4 py-2 rounded hover:bg-purple-600 transition">Listeye Eleman Ekle</button>
+                <span id="mutation-log" class="text-red-500 font-bold text-sm bg-red-50 px-2 py-1 rounded hidden">DOM Değişikliği Algılandı!</span>
+            </div>
+            
+            <ul id="mutation-list" class="list-disc pl-5 space-y-2 border p-4 rounded bg-gray-50 min-h-[100px]">
+                <li>İlk Eleman</li>
+            </ul>
+        </section>
+
+        <!-- 3. RESIZE OBSERVER -->
+        <section class="bg-white p-6 rounded-lg shadow-md mb-8">
+            <h2 class="text-2xl font-semibold mb-4 border-b pb-2">3. Resize Observer</h2>
+            <p class="text-gray-600 mb-4 text-sm">
+                Spesifik bir DOM elemanının fiziksel boyutlarındaki (genişlik/yükseklik) değişimleri anlık olarak yakalar.
+                Kutunun sağ alt köşesinden tutup boyutunu değiştirin.
+            </p>
+            
+            <div id="resize-box" class="resizable-box bg-indigo-100 border-2 border-indigo-400 p-4 rounded flex items-center justify-center cursor-se-resize">
+                <div class="text-center">
+                    <p class="font-bold text-indigo-800">Mevcut Boyut:</p>
+                    <p id="resize-output" class="text-2xl font-mono mt-2 text-indigo-600">Genişletin...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. INTERSECTION OBSERVER -->
+        <section class="bg-white p-6 rounded-lg shadow-md mb-32">
+            <h2 class="text-2xl font-semibold mb-4 border-b pb-2">4. Intersection Observer</h2>
+            <p class="text-gray-600 mb-4 text-sm">
+                Bir elemanın ekranda görünür olup olmadığını (viewport ile kesişimini) yüksek performansla dinler.
+                (Lazy loading ve Scroll animasyonları için idealdir). Etkiyi görmek için sayfayı aşağı kaydırın.
+            </p>
+            
+            <div class="h-64 flex items-center justify-center bg-gray-100 rounded border border-dashed border-gray-300 mb-8">
+                <span class="text-gray-400">Aşağı Kaydır 👇</span>
+            </div>
+
+            <!-- Bu kutular ekrana girdiğinde animasyonla belirecek -->
+            <div class="fade-in-section bg-orange-100 border border-orange-300 p-8 rounded-lg mb-8 text-center shadow">
+                <h3 class="text-xl font-bold text-orange-800">Ekrana Girdi! (Kutu 1)</h3>
+                <p class="text-orange-600 mt-2">Intersection Observer beni fark etti.</p>
+            </div>
+            
+            <div class="fade-in-section bg-teal-100 border border-teal-300 p-8 rounded-lg mb-8 text-center shadow">
+                <h3 class="text-xl font-bold text-teal-800">Ekrana Girdi! (Kutu 2)</h3>
+                <p class="text-teal-600 mt-2">Performanslı bir şekilde görünürlüğüm algılandı.</p>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- JAVASCRIPT KODLARI -->
+    <script>
+        // ==========================================
+        // 1. OBSERVER DESIGN PATTERN (PUB/SUB)
+        // ==========================================
+        
+        // Subject (Yayıncı) Sınıfı
+        class Subject {
+            constructor() {
+                this.observers = []; // Aboneleri tutacağımız dizi
+            }
+
+            // Yeni bir abone ekleme
+            subscribe(fn) {
+                this.observers.push(fn);
+            }
+
+            // Abonelikten çıkma
+            unsubscribe(fnToRemove) {
+                this.observers = this.observers.filter(fn => fn !== fnToRemove);
+            }
+
+            // Bir değişiklik olduğunda tüm abonelere haber verme
+            notify(data) {
+                this.observers.forEach(observer => observer(data));
+            }
+        }
+
+        const messageSubject = new Subject();
+
+        // DOM Elemanları (Aboneler)
+        const obs1Output = document.getElementById('observer-1-output');
+        const obs2Output = document.getElementById('observer-2-output');
+
+        // Observer fonksiyonları tanımlıyoruz
+        const updateObserver1 = (message) => {
+            obs1Output.textContent = `Aldığım Mesaj: "${message}"`;
+            obs1Output.classList.remove('text-gray-500', 'italic');
+            obs1Output.classList.add('text-black', 'font-semibold');
+        };
+
+        const updateObserver2 = (message) => {
+            obs2Output.textContent = `Bana da geldi: "${message}"`;
+            obs2Output.classList.remove('text-gray-500', 'italic');
+            obs2Output.classList.add('text-black', 'font-semibold');
+        };
+
+        // Fonksiyonları Subject'e abone ediyoruz
+        messageSubject.subscribe(updateObserver1);
+        messageSubject.subscribe(updateObserver2);
+
+        // Butona basıldığında Yayıncıyı (Subject) tetikle
+        document.getElementById('notify-btn').addEventListener('click', () => {
+            const val = document.getElementById('subject-input').value;
+            if(val) messageSubject.notify(val);
+        });
+
+
+        // ==========================================
+        // 2. MUTATION OBSERVER
+        // ==========================================
+        const mutationList = document.getElementById('mutation-list');
+        const mutationLog = document.getElementById('mutation-log');
+
+        // Observer'ın ne yapacağını belirten callback
+        const mutationCallback = (mutationsList, observer) => {
+            for(const mutation of mutationsList) {
+                if (mutation.type === 'childList') {
+                    // DOM'a yeni eleman eklendiğinde log göster
+                    mutationLog.classList.remove('hidden');
+                    
+                    // 1 saniye sonra logu geri gizle
+                    setTimeout(() => {
+                        mutationLog.classList.add('hidden');
+                    }, 1000);
+                }
+            }
+        };
+
+        // Observer'ı başlatıyoruz
+        const mutObserver = new MutationObserver(mutationCallback);
+
+        // Hangi elemanı ve nelerini dinleyeceğimizi ayarlıyoruz
+        const config = { childList: true, subtree: false };
+        mutObserver.observe(mutationList, config);
+
+        // Eleman ekleme simülasyonu
+        let counter = 2;
+        document.getElementById('add-item-btn').addEventListener('click', () => {
+            const li = document.createElement('li');
+            li.textContent = `Yeni Eleman ${counter++} (Silmek için tıkla)`;
+            li.className = "cursor-pointer hover:text-red-500";
+            li.onclick = () => li.remove(); // Silme işlemi de MutationObserver'ı tetikler!
+            mutationList.appendChild(li);
+        });
+
+
+        // ==========================================
+        // 3. RESIZE OBSERVER
+        // ==========================================
+        const resizeBox = document.getElementById('resize-box');
+        const resizeOutput = document.getElementById('resize-output');
+
+        const resObserver = new ResizeObserver(entries => {
+            for (let entry of entries) {
+                // Elemanın o anki genişlik ve yüksekliğini alıyoruz
+                const { width, height } = entry.contentRect;
+                // Ekrana yazdırıyoruz
+                resizeOutput.textContent = `${Math.round(width)}px × ${Math.round(height)}px`;
+            }
+        });
+
+        // Kutuyu gözlemlemeye başla
+        resObserver.observe(resizeBox);
+
+
+        // ==========================================
+        // 4. INTERSECTION OBSERVER
+        // ==========================================
+        const fadeSections = document.querySelectorAll('.fade-in-section');
+
+        const intObserverOptions = {
+            root: null, // Tarayıcı viewport'unu baz al
+            rootMargin: '0px',
+            threshold: 0.3 // Elemanın %30'u ekrana girdiğinde tetikle
+        };
+
+        const intObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    // Eleman ekrana girdi!
+                    entry.target.classList.add('is-visible');
+                    
+                    // Eğer sadece 1 kere çalışmasını (örneğin resim lazy load) istiyorsan:
+                    // observer.unobserve(entry.target); 
+                } else {
+                    // Scroll yukarı çekildiğinde tekrar kaybolmasını istersen (opsiyonel):
+                    // entry.target.classList.remove('is-visible');
+                }
+            });
+        }, intObserverOptions);
+
+        // Tüm fade-in-section class'ına sahip elemanları gözlemlemeye başla
+        fadeSections.forEach(section => {
+            intObserver.observe(section);
+        });
+
+    </script>
+</body>
+</html>
